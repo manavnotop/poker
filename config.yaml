@@ -1,0 +1,32 @@
+# Poker Game Configuration
+game:
+  hands_to_play: 3
+  starting_stack: 2000
+  small_blind: 10
+  big_blind: 20
+
+agents:
+  - name: "Claude"
+    model: "openai/gpt-oss-safeguard-20b"
+    personality: "balanced"
+    position: 0
+
+  - name: "GPT-4"
+    model: "openai/gpt-oss-safeguard-20b"
+    personality: "aggressive_bluffer"
+    position: 1
+
+  - name: "DeepSeek"
+    model: "openai/gpt-oss-safeguard-20b"
+    personality: "tight_nit"
+    position: 2
+
+  - name: "Mistral"
+    model: "openai/gpt-oss-safeguard-20b"
+    personality: "calling_station"
+    position: 3
+
+  - name: "Gemini"
+    model: "openai/gpt-oss-safeguard-20b"
+    personality: "tag"
+    position: 4
