@@ -179,7 +179,9 @@ def apply_action(
         if action == "raise":
             min_raise = state.get("min_raise")
             if min_raise is not None and amount < min_raise:
-                return f"Error: Raise amount ${amount} is below minimum raise ${min_raise}"
+                return (
+                    f"Error: Raise amount ${amount} is below minimum raise ${min_raise}"
+                )
         max_raise = state.get("max_raise")
         if max_raise is not None and amount > max_raise:
             return f"Error: Raise amount ${amount} exceeds your stack ${max_raise}"

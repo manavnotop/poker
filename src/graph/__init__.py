@@ -4,9 +4,9 @@ PokerKit is the single source of truth for all game logic.
 LangGraph is used only for orchestrating LLM decisions.
 """
 
+from .graph import compile_graph
 from .nodes import play_hand_node
 from .state import PokerActionResult, PokerState
-from .graph import compile_graph
 
 __all__ = [
     "PokerState",

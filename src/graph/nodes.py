@@ -7,8 +7,8 @@ This node orchestrates LLM decisions using PokerKit state.
 import logging
 from typing import TYPE_CHECKING
 
-from src.graph.state import PokerState
 from src.graph.engine_adapter import get_adapter
+from src.graph.state import PokerState
 
 if TYPE_CHECKING:
     from src.agents.openrouter_client import PokerActionOutput
@@ -57,9 +57,9 @@ def format_game_state(state: dict, player_id: int) -> str:
 
     return f"""
 === POKER GAME STATE ===
-Hand: {state.get('hand_number', 1)} / {state.get('total_hands_to_play', 3)}
+Hand: {state.get("hand_number", 1)} / {state.get("total_hands_to_play", 3)}
 Phase: {phase}
-Pot: {pot} | To Call: {to_call if to_call else 0} | Min Raise: {min_raise if min_raise else 'N/A'}
+Pot: {pot} | To Call: {to_call if to_call else 0} | Min Raise: {min_raise if min_raise else "N/A"}
 
 Your Stack: {stacks.get(player_id, 0)}
 Your Hole Cards: {", ".join(hole_cards) if hole_cards else "None"}
@@ -68,7 +68,7 @@ Community Cards: {", ".join(community) if community else "None"}{position_str}
 Opponents:
 {opponent_str}
 
-Legal Actions: {", ".join(state.get('legal_actions', []))}
+Legal Actions: {", ".join(state.get("legal_actions", []))}
 Pot Odds: {pot_odds_str}
 """
 
@@ -94,9 +94,7 @@ async def _get_action_from_llm(state: dict, player_id: int) -> "PokerActionOutpu
     )
 
     return await client.decide(
-        format_game_state(game_state, player_id),
-        legal_actions,
-        player_name
+        format_game_state(game_state, player_id), legal_actions, player_name
     )
 
 
@@ -151,11 +149,11 @@ async def play_hand_node(state: PokerState) -> None:
         except Exception as e:
             logger.error(f"Error getting LLM action: {e}")
             # Default to fold on error
-            result = type('PokerActionOutput', (), {
-                'action': 'fold',
-                'amount': None,
-                'reasoning': f'Error: {e}'
-            })()
+            result = type(
+                "PokerActionOutput",
+                (),
+                {"action": "fold", "amount": None, "reasoning": f"Error: {e}"},
+            )()
 
         amount = result.amount if result.action in ("bet", "raise") else None
 
@@ -186,11 +184,13 @@ async def play_hand_node(state: PokerState) -> None:
         logger.info(f"{player_name} {result.action}" + (f" {amount}" if amount else ""))
 
     if action_count >= max_actions:
-        logger.warning(f"Hit action limit ({max_actions}) in hand {adapter._current_hand}")
+        logger.warning(
+            f"Hit action limit ({max_actions}) in hand {adapter._current_hand}"
+        )
 
     # Resolve the hand by pushing chips to winners
     # This must happen BEFORE recording the summary so payoffs are correct
-    if hasattr(adapter._engine, 'can_push_chips') and adapter._engine.can_push_chips():
+    if hasattr(adapter._engine, "can_push_chips") and adapter._engine.can_push_chips():
         logger.info("Pushing chips to resolve hand")
         adapter._engine.push_chips()
 

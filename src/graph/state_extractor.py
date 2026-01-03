@@ -23,19 +23,23 @@ class PokerStateExtractor:
     def extract(self) -> dict[str, Any]:
         """Extract complete game state in one method."""
         current_player = self._get_current_player()
-        legal_actions = self._get_legal_actions(current_player) if current_player is not None else []
+        legal_actions = (
+            self._get_legal_actions(current_player)
+            if current_player is not None
+            else []
+        )
 
         positions = self._get_positions()
         player_stacks = self._get_all_stacks()
 
         return {
-            "hand_number": getattr(self, '_current_hand', 1),
-            "total_hands_to_play": getattr(self, '_total_hands', 3),
+            "hand_number": getattr(self, "_current_hand", 1),
+            "total_hands_to_play": getattr(self, "_total_hands", 3),
             "player_names": self.player_names,
-            "player_models": getattr(self, '_ai_agents', {}),
-            "starting_stack": getattr(self, 'starting_stack', 2000),
-            "small_blind": getattr(self, 'small_blind', 10),
-            "big_blind": getattr(self, 'big_blind', 20),
+            "player_models": getattr(self, "_ai_agents", {}),
+            "starting_stack": getattr(self, "starting_stack", 2000),
+            "small_blind": getattr(self, "small_blind", 10),
+            "big_blind": getattr(self, "big_blind", 20),
             "round_phase": self._get_betting_round(),
             "dealer_position": positions["button_index"],
             "player_stacks": player_stacks,
@@ -47,16 +51,24 @@ class PokerStateExtractor:
             "community_cards": self._get_community_cards(),
             "current_player": current_player,
             "legal_actions": legal_actions,
-            "to_call": self._get_call_amount(current_player) if current_player is not None else None,
+            "to_call": self._get_call_amount(current_player)
+            if current_player is not None
+            else None,
             "min_raise": self._get_min_raise(),
-            "max_raise": player_stacks.get(current_player) if current_player is not None else None,
-            "pot_odds": self._get_pot_odds(current_player) if current_player is not None else None,
-            "game_over": getattr(self, '_game_over', False),
-            "winner": getattr(self, '_winner', None),
+            "max_raise": player_stacks.get(current_player)
+            if current_player is not None
+            else None,
+            "pot_odds": self._get_pot_odds(current_player)
+            if current_player is not None
+            else None,
+            "game_over": getattr(self, "_game_over", False),
+            "winner": getattr(self, "_winner", None),
             "button_index": positions["button_index"],
             "sb_index": positions["sb_index"],
             "bb_index": positions["bb_index"],
-            "position_label": self._get_position_label(current_player, positions) if current_player is not None else None,
+            "position_label": self._get_position_label(current_player, positions)
+            if current_player is not None
+            else None,
         }
 
     def _get_current_player(self) -> int | None:
@@ -167,15 +179,19 @@ class PokerStateExtractor:
 
                 if players_above and players_at_level:
                     # Calculate pot from players who bet more than this level
-                    contribution = sum(b - bet_level for j, b in enumerate(bets) if b > bet_level)
+                    contribution = sum(
+                        b - bet_level for j, b in enumerate(bets) if b > bet_level
+                    )
                     # Add contributions from players at this level
                     contribution += sum(bet_level for _ in players_at_level)
 
-                    side_pots.append({
-                        "level": i + 1,
-                        "amount": contribution,
-                        "eligible_players": players_above + players_at_level,
-                    })
+                    side_pots.append(
+                        {
+                            "level": i + 1,
+                            "amount": contribution,
+                            "eligible_players": players_above + players_at_level,
+                        }
+                    )
 
             return side_pots
         except (AttributeError, IndexError) as e:
@@ -246,7 +262,7 @@ class PokerStateExtractor:
             # Total bet for min raise = current highest bet + big blind
             # = call_amount + current_bet + big_blind
             highest_bet = max(self.engine.bets)
-            min_total_bet = highest_bet + getattr(self, 'big_blind', 20)
+            min_total_bet = highest_bet + getattr(self, "big_blind", 20)
             return min_total_bet
         except (AttributeError, IndexError):
             return None
@@ -298,4 +314,4 @@ class PokerStateExtractor:
         elif dist == 4:
             return "MP2"
         else:
-            return f"MP{dist-2}"
+            return f"MP{dist - 2}"

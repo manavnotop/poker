@@ -242,7 +242,14 @@ def render_ai_thinking(agent_name: str, thinking: str) -> None:
     console.print(panel)
 
 
-def render_hand_start(hand_number: int, total_hands: int, player_names: list[str], button_idx: int, sb_idx: int, bb_idx: int) -> None:
+def render_hand_start(
+    hand_number: int,
+    total_hands: int,
+    player_names: list[str],
+    button_idx: int,
+    sb_idx: int,
+    bb_idx: int,
+) -> None:
     """Render new hand announcement.
 
     Args:
@@ -254,7 +261,9 @@ def render_hand_start(hand_number: int, total_hands: int, player_names: list[str
         bb_idx: Index of big blind
     """
     console.print("\n" + "=" * 60)
-    console.print(f"[bold yellow]═══ HAND {hand_number}/{total_hands} ═══[/bold yellow]")
+    console.print(
+        f"[bold yellow]═══ HAND {hand_number}/{total_hands} ═══[/bold yellow]"
+    )
     console.print("=" * 60)
 
     # Show positions
@@ -294,7 +303,9 @@ def render_street_complete(phase: str, community_cards: list[str], pot: int) -> 
     console.print("")
 
 
-def render_action(player_name: str, action: str, amount: int | None, reasoning: str, phase: str) -> None:
+def render_action(
+    player_name: str, action: str, amount: int | None, reasoning: str, phase: str
+) -> None:
     """Render a player action with reasoning.
 
     Args:
@@ -320,10 +331,18 @@ def render_action(player_name: str, action: str, amount: int | None, reasoning: 
         # Truncate reasoning if too long
         if len(reasoning) > 200:
             reasoning = reasoning[:197] + "..."
-        console.print(f"  [dim italic]\"{reasoning}\"[/dim italic]")
+        console.print(f'  [dim italic]"{reasoning}"[/dim italic]')
 
 
-def render_showdown_result(hand_number: int, winners: list[int], payoffs: dict, hand_rankings: dict, community_cards: list[str], hole_cards: dict, player_names: list[str]) -> None:
+def render_showdown_result(
+    hand_number: int,
+    winners: list[int],
+    payoffs: dict,
+    hand_rankings: dict,
+    community_cards: list[str],
+    hole_cards: dict,
+    player_names: list[str],
+) -> None:
     """Render showdown results for a hand.
 
     Args:
@@ -361,7 +380,9 @@ def render_showdown_result(hand_number: int, winners: list[int], payoffs: dict, 
     console.print("")
     for winner in winners:
         amount = payoffs.get(winner, 0)
-        name = player_names[winner] if winner < len(player_names) else f"Player {winner}"
+        name = (
+            player_names[winner] if winner < len(player_names) else f"Player {winner}"
+        )
         console.print(f"  [bold yellow]★ Winner: {name} wins ${amount}[/bold yellow]")
 
     console.print("")
@@ -388,7 +409,12 @@ def render_showdown(results: dict) -> None:
                 console.print(f"[dim]Hand: {hand}[/dim]")
 
 
-def render_game_summary(history: dict, final_stacks: dict, player_names: list[str], starting_stack: int = 2000) -> None:
+def render_game_summary(
+    history: dict,
+    final_stacks: dict,
+    player_names: list[str],
+    starting_stack: int = 2000,
+) -> None:
     """Render complete game log after game ends.
 
     Args:
@@ -398,7 +424,9 @@ def render_game_summary(history: dict, final_stacks: dict, player_names: list[st
         starting_stack: Starting chip count (default 2000)
     """
     console.print("\n" + "=" * 70)
-    console.print("[bold yellow]═══════════════════ FINAL RESULTS ═══════════════════[/bold yellow]")
+    console.print(
+        "[bold yellow]═══════════════════ FINAL RESULTS ═══════════════════[/bold yellow]"
+    )
     console.print("=" * 70)
 
     hands = history.get("hands", [])
@@ -434,7 +462,11 @@ def render_game_summary(history: dict, final_stacks: dict, player_names: list[st
             console.print("")
             for pid, cards in hole_cards.items():
                 if cards:
-                    name = player_names[pid] if pid < len(player_names) else f"Player {pid}"
+                    name = (
+                        player_names[pid]
+                        if pid < len(player_names)
+                        else f"Player {pid}"
+                    )
                     cards_str = format_cards(cards)
                     if pid in winners:
                         console.print(f"  [green]★ {name}: {cards_str}[/green]")
@@ -444,8 +476,14 @@ def render_game_summary(history: dict, final_stacks: dict, player_names: list[st
         # Show winner(s)
         for winner in winners:
             amount = payoffs.get(winner, 0)
-            winner_name = player_names[winner] if winner < len(player_names) else f"Player {winner}"
-            console.print(f"\n[bold yellow]★ Winner: {winner_name} wins ${amount}[/bold yellow]")
+            winner_name = (
+                player_names[winner]
+                if winner < len(player_names)
+                else f"Player {winner}"
+            )
+            console.print(
+                f"\n[bold yellow]★ Winner: {winner_name} wins ${amount}[/bold yellow]"
+            )
 
         # Show actions for this hand
         hand_actions = [a for a in actions if a.get("hand") == hand_num]
@@ -468,13 +506,17 @@ def render_game_summary(history: dict, final_stacks: dict, player_names: list[st
                     act_str = act
 
                 if amount:
-                    console.print(f"  {player} {act_str} ${amount} [dim]({phase})[/dim]")
+                    console.print(
+                        f"  {player} {act_str} ${amount} [dim]({phase})[/dim]"
+                    )
                 else:
                     console.print(f"  {player} {act_str} [dim]({phase})[/dim]")
 
     # Final standings table
     console.print("\n" + "=" * 70)
-    console.print("[bold yellow]═══════════════════ STANDINGS ═══════════════════[/bold yellow]")
+    console.print(
+        "[bold yellow]═══════════════════ STANDINGS ═══════════════════[/bold yellow]"
+    )
     console.print("=" * 70)
 
     standings_table = Table(show_header=True, show_edge=True, box=ROUNDED, expand=True)

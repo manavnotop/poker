@@ -93,7 +93,9 @@ Format your response as JSON matching the specified schema.
 
         # Parse with recovery
         game_state_dict = self._parse_game_state_from_prompt(game_state)
-        result = self._parse_with_recovery(response.content, legal_actions, game_state_dict)
+        result = self._parse_with_recovery(
+            response.content, legal_actions, game_state_dict
+        )
 
         # Validate action is legal
         if result.action not in legal_actions:
@@ -152,9 +154,17 @@ Format your response as JSON matching the specified schema.
             if extracted.action in legal_actions:
                 return extracted
             if extracted.action == "bet" and "raise" in legal_actions:
-                return PokerActionOutput(action="raise", amount=extracted.amount, reasoning="Bet mapped to raise")
+                return PokerActionOutput(
+                    action="raise",
+                    amount=extracted.amount,
+                    reasoning="Bet mapped to raise",
+                )
             if extracted.action == "raise" and "bet" in legal_actions:
-                return PokerActionOutput(action="bet", amount=extracted.amount, reasoning="Raise mapped to bet")
+                return PokerActionOutput(
+                    action="bet",
+                    amount=extracted.amount,
+                    reasoning="Raise mapped to bet",
+                )
 
         # Fallback
         return self._deterministic_fallback(legal_actions, game_state)
@@ -207,22 +217,42 @@ Format your response as JSON matching the specified schema.
         # No bet to call - prefer check
         if to_call == 0:
             if "check" in legal_actions:
-                return PokerActionOutput(action="check", amount=None, reasoning="No bet to call - checking")
+                return PokerActionOutput(
+                    action="check", amount=None, reasoning="No bet to call - checking"
+                )
             if "call" in legal_actions:
-                return PokerActionOutput(action="call", amount=None, reasoning="No bet to call - calling")
+                return PokerActionOutput(
+                    action="call", amount=None, reasoning="No bet to call - calling"
+                )
             if "raise" in legal_actions and min_raise:
-                return PokerActionOutput(action="raise", amount=min_raise, reasoning="No bet to call - raising")
+                return PokerActionOutput(
+                    action="raise",
+                    amount=min_raise,
+                    reasoning="No bet to call - raising",
+                )
         else:
             # Facing a bet
             if "raise" in legal_actions and min_raise:
-                return PokerActionOutput(action="raise", amount=min_raise, reasoning="Facing bet - raising minimum")
+                return PokerActionOutput(
+                    action="raise",
+                    amount=min_raise,
+                    reasoning="Facing bet - raising minimum",
+                )
             if "call" in legal_actions:
-                return PokerActionOutput(action="call", amount=to_call, reasoning="Facing bet - calling")
+                return PokerActionOutput(
+                    action="call", amount=to_call, reasoning="Facing bet - calling"
+                )
 
         # Last resort
         if "fold" in legal_actions:
-            return PokerActionOutput(action="fold", amount=None, reasoning="Last resort fallback")
+            return PokerActionOutput(
+                action="fold", amount=None, reasoning="Last resort fallback"
+            )
         if "check" in legal_actions:
-            return PokerActionOutput(action="check", amount=None, reasoning="No valid action - checking")
+            return PokerActionOutput(
+                action="check", amount=None, reasoning="No valid action - checking"
+            )
 
-        return PokerActionOutput(action="fold", amount=None, reasoning="No valid action - folding")
+        return PokerActionOutput(
+            action="fold", amount=None, reasoning="No valid action - folding"
+        )

@@ -11,7 +11,7 @@ from src.config import load_config
 from src.graph.engine_adapter import create_adapter_from_config, set_adapter
 from src.graph.graph import compile_graph
 from src.ui import clear_screen
-from src.ui.render import render_game_summary, console
+from src.ui.render import console, render_game_summary
 
 
 def save_game_log(adapter, filename: str | None = None) -> str:
@@ -33,7 +33,11 @@ def save_game_log(adapter, filename: str | None = None) -> str:
             "community_cards": hand_data.get("community_cards", []),
         }
 
-        hand_actions = [a for a in adapter._action_history if a.get("hand") == hand_data.get("hand_number")]
+        hand_actions = [
+            a
+            for a in adapter._action_history
+            if a.get("hand") == hand_data.get("hand_number")
+        ]
         hand_entry["actions"] = [
             {
                 "player_id": a["player_id"],
@@ -46,8 +50,14 @@ def save_game_log(adapter, filename: str | None = None) -> str:
         ]
 
         hand_entry["hand_summary"] = {
-            "actions": ", ".join(f"{a['player_name']} {a['action']}" + (f" {a['amount']}" if a.get("amount") else "") for a in hand_actions),
-            "winner": hand_data.get("winners", [None])[0] if hand_data.get("winners") else None,
+            "actions": ", ".join(
+                f"{a['player_name']} {a['action']}"
+                + (f" {a['amount']}" if a.get("amount") else "")
+                for a in hand_actions
+            ),
+            "winner": hand_data.get("winners", [None])[0]
+            if hand_data.get("winners")
+            else None,
             "net_changes": hand_data.get("payoffs", {}),
         }
 
@@ -60,7 +70,7 @@ def save_game_log(adapter, filename: str | None = None) -> str:
         "llm_responses": llm_responses,
     }
 
-    with open(filename, 'w') as f:
+    with open(filename, "w") as f:
         json.dump(log_data, f, indent=2, default=str)
 
     return filename
@@ -88,7 +98,9 @@ async def run_game():
     # Compile minimal graph
     graph = compile_graph()
 
-    console.print(f"\n[bold yellow]Starting poker game with {total_hands} hands...[/bold yellow]\n")
+    console.print(
+        f"\n[bold yellow]Starting poker game with {total_hands} hands...[/bold yellow]\n"
+    )
 
     # Play each hand - graph handles one complete hand per invocation
     for hand_num in range(1, total_hands + 1):
@@ -119,7 +131,9 @@ async def run_game():
 
     # Determine winner
     winner = max(stacks.items(), key=lambda x: x[1])[0]
-    console.print(f"\n[bold yellow]GAME WINNER: {player_names[winner]} 🏆[/bold yellow]")
+    console.print(
+        f"\n[bold yellow]GAME WINNER: {player_names[winner]} 🏆[/bold yellow]"
+    )
 
     # Save game log
     log_file = save_game_log(adapter)

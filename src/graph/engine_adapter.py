@@ -205,7 +205,9 @@ class PokerGameAdapter:
         self._current_hand += 1
 
         # Get current stacks
-        current_stacks = [int(self._engine.stacks[i]) for i in range(len(self.player_names))]
+        current_stacks = [
+            int(self._engine.stacks[i]) for i in range(len(self.player_names))
+        ]
         current_stacks = [max(s, 0) for s in current_stacks]
 
         # Rebuy for players with 0 chips
@@ -219,18 +221,28 @@ class PokerGameAdapter:
 
         return self._get_state_for_graph()
 
-    def record_action(self, player_id: int, action: str, amount: int | None = None, phase: str | None = None):
+    def record_action(
+        self,
+        player_id: int,
+        action: str,
+        amount: int | None = None,
+        phase: str | None = None,
+    ):
         """Record an action to persistent history."""
-        captured_phase = phase if phase is not None else self.extractor._get_betting_round()
+        captured_phase = (
+            phase if phase is not None else self.extractor._get_betting_round()
+        )
 
-        self._action_history.append({
-            "hand": self._current_hand,
-            "player_id": player_id,
-            "player_name": self.player_names[player_id],
-            "action": action,
-            "amount": amount,
-            "phase": captured_phase,
-        })
+        self._action_history.append(
+            {
+                "hand": self._current_hand,
+                "player_id": player_id,
+                "player_name": self.player_names[player_id],
+                "action": action,
+                "amount": amount,
+                "phase": captured_phase,
+            }
+        )
 
     def record_hand_summary(self):
         """Record hand summary after chips have been pushed.
@@ -259,14 +271,16 @@ class PokerGameAdapter:
         # Use engine's total_pot_amount for accurate pot
         pot = self.extractor._get_pot()
 
-        self._hand_summaries.append({
-            "hand_number": self._current_hand,
-            "winners": winners,
-            "payoffs": payoffs,
-            "pot": pot,
-            "community_cards": self.extractor._get_community_cards(),
-            "hole_cards": self.extractor._get_all_hole_cards(),
-        })
+        self._hand_summaries.append(
+            {
+                "hand_number": self._current_hand,
+                "winners": winners,
+                "payoffs": payoffs,
+                "pot": pot,
+                "community_cards": self.extractor._get_community_cards(),
+                "hole_cards": self.extractor._get_all_hole_cards(),
+            }
+        )
 
         logger.info(f"Recorded hand {self._current_hand}: winners={winners}, pot={pot}")
 
@@ -288,7 +302,7 @@ class PokerGameAdapter:
         adjusted_stacks = list(stacks)
         if len(adjusted_stacks) >= 2:
             adjusted_stacks[1] = adjusted_stacks[1] - self.small_blind  # SB
-            adjusted_stacks[2] = adjusted_stacks[2] - self.big_blind   # BB
+            adjusted_stacks[2] = adjusted_stacks[2] - self.big_blind  # BB
 
         self._starting_stacks_at_hand = {
             pid: adjusted_stacks[pid] for pid in range(len(self.player_names))
@@ -297,17 +311,21 @@ class PokerGameAdapter:
         logger.debug(f"Recorded starting stacks (pre-blind): {stacks}")
         logger.debug(f"Adjusted for blinds: {adjusted_stacks}")
 
-    def record_llm_response(self, player_id: int, model: str, prompt: str, response: dict):
+    def record_llm_response(
+        self, player_id: int, model: str, prompt: str, response: dict
+    ):
         """Record LLM response for debugging/analysis."""
-        self._llm_responses.append({
-            "hand": self._current_hand,
-            "player_id": player_id,
-            "player_name": self.player_names[player_id],
-            "model": model,
-            "prompt": prompt,
-            "response": response,
-            "timestamp": datetime.now().isoformat(),
-        })
+        self._llm_responses.append(
+            {
+                "hand": self._current_hand,
+                "player_id": player_id,
+                "player_name": self.player_names[player_id],
+                "model": model,
+                "prompt": prompt,
+                "response": response,
+                "timestamp": datetime.now().isoformat(),
+            }
+        )
 
     def get_llm_responses(self) -> list[dict]:
         """Get all LLM responses."""
